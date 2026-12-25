@@ -128,9 +128,10 @@
                 type="submit"
                 variant="primary"
                 block
+                :disabled="loading"
                 @click="validationForm"
               >
-                Sign in
+                {{ loading ? 'Signing in…' : 'Sign in' }}
               </b-button>
             </b-form>
           </validation-observer>
@@ -192,8 +193,10 @@ import {
 } from 'bootstrap-vue'
 import { required, email } from '@validations'
 import { togglePasswordVisibility } from '@core/mixins/ui/forms'
-import store from '@/store/index'
+import axios from '@axios'
 import ToastificationContent from '@core/components/toastification/ToastificationContent.vue'
+import store from '@/store/index'
+import { saveSession } from '@/auth/session'
 
 export default {
   components: {
@@ -217,7 +220,8 @@ export default {
   mixins: [togglePasswordVisibility],
   data() {
     return {
-      status: '',
+      status: false,
+      loading: false,
       password: '',
       userEmail: '',
       sideImg: require('@/assets/images/pages/login-v2.svg'),
@@ -242,16 +246,43 @@ export default {
   methods: {
     validationForm() {
       this.$refs.loginValidation.validate().then(success => {
-        if (success) {
-          this.$toast({
-            component: ToastificationContent,
-            props: {
-              title: 'Form Submitted',
-              icon: 'EditIcon',
-              variant: 'success',
-            },
-          })
-        }
+        if (success) this.login()
+      })
+    },
+    async login() {
+      if (this.loading) return
+      this.loading = true
+      try {
+        const { data } = await axios.post('/login', {
+          email: this.userEmail,
+          password: this.password,
+          remember: this.status,
+        })
+        saveSession(data, this.status)
+        this.$router.push(this.$route.query.redirect || { name: 'recommendations' }).catch(() => {})
+      } catch (error) {
+        this.showError(error.response)
+      } finally {
+        this.loading = false
+      }
+    },
+    showError(response) {
+      const status = response && response.status
+      if (status === 422) {
+        this.$refs.loginValidation.setErrors({
+          Email: response.data.errors.email || [],
+          Password: response.data.errors.password || [],
+        })
+        return
+      }
+      this.$toast({
+        component: ToastificationContent,
+        props: {
+          title: 'Could not sign in',
+          text: status === 429 ? 'Too many attempts. Please wait a minute.' : 'The server is not responding. Please try again.',
+          icon: 'AlertTriangleIcon',
+          variant: 'danger',
+        },
       })
     },
   },

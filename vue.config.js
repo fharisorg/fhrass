@@ -3,6 +3,11 @@ const path = require("path");
 module.exports = {
   publicPath: "/",
   lintOnSave: false,
+  devServer: {
+    proxy: {
+      "/api": { target: process.env.API_PROXY_TARGET || "http://127.0.0.1:8000" },
+    },
+  },
   css: {
     loaderOptions: {
       sass: {
@@ -22,6 +27,12 @@ module.exports = {
           "src/@core/utils/validations/validations.js"
         ),
         "@axios": path.resolve(__dirname, "src/libs/axios"),
+        // vue-demi imports this exact file; use it everywhere so only one copy
+        // of the plugin is bundled (two copies break app startup).
+        "@vue/composition-api$": path.resolve(
+          __dirname,
+          "node_modules/@vue/composition-api/dist/vue-composition-api.esm.js"
+        ),
       },
     },
   },

@@ -1,5 +1,6 @@
 import Vue from 'vue'
 import VueRouter from 'vue-router'
+import { getSession } from '@/auth/session'
 
 Vue.use(VueRouter)
 
@@ -25,6 +26,20 @@ const router = new VueRouter({
       },
     },
     {
+      path: '/recommendations',
+      name: 'recommendations',
+      component: () => import('@/views/Recommendations.vue'),
+      meta: {
+        pageTitle: 'Recommendations',
+        breadcrumb: [
+          {
+            text: 'Recommendations',
+            active: true,
+          },
+        ],
+      },
+    },
+    {
       path: '/second-page',
       name: 'second-page',
       component: () => import('@/views/SecondPage.vue'),
@@ -43,6 +58,7 @@ const router = new VueRouter({
       name: 'login',
       component: () => import('@/views/Login.vue'),
       meta: {
+        public: true,
         layout: 'full',
       },
     },
@@ -51,6 +67,7 @@ const router = new VueRouter({
       name: 'error-404',
       component: () => import('@/views/error/Error404.vue'),
       meta: {
+        public: true,
         layout: 'full',
       },
     },
@@ -59,6 +76,14 @@ const router = new VueRouter({
       redirect: 'error-404',
     },
   ],
+})
+
+// Every page needs a signed-in user unless its route has `meta.public`
+router.beforeEach((to, from, next) => {
+  const signedIn = !!getSession()
+  if (!signedIn && !to.meta.public) return next({ name: 'login', query: { redirect: to.fullPath } })
+  if (signedIn && to.name === 'login') return next({ name: 'recommendations' })
+  return next()
 })
 
 // ? For splash screen
