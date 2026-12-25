@@ -40,6 +40,9 @@ php artisan serve
 # For production, use a proper web server like nginx or Apache
 ```
 
+### 5. Start the Recommendation Service
+The recommendations page needs the Python service in `recommender/`. See `recommender/README.md`.
+
 ## Output Directories
 - Frontend build: `/workspaces/fhrass/dist/`
 - Laravel assets: `/workspaces/fhrass/laravel-app/public/build/`

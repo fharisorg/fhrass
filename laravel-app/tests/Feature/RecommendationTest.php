@@ -62,11 +62,16 @@ class RecommendationTest extends TestCase
     public function test_seeders_create_books_and_ratings(): void
     {
         $this->seed(DatabaseSeeder::class);
-        $this->seed(DatabaseSeeder::class); // safe to run again
+        $counts = fn () => [User::count(), Book::count(), Rating::count()];
+        $first = $counts();
 
-        $this->assertSame(1, User::count());
-        $this->assertSame(3, Book::count());
         $this->assertSame(['رواية', 'سياسة'], Book::where('title', '1984')->firstOrFail()->genres);
-        $this->assertSame(Book::count(), Rating::count());
+        $testUser = User::where('email', 'test@example.com')->firstOrFail();
+        $rated = Rating::where('user_id', $testUser->id)->count();
+        $this->assertGreaterThan(0, $rated);
+        $this->assertLessThan(Book::count(), $rated);
+
+        $this->seed(DatabaseSeeder::class); // safe to run again
+        $this->assertSame($first, $counts());
     }
 }
