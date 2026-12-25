@@ -23,8 +23,10 @@ logger = logging.getLogger("uvicorn.error")
 class ModelStore:
     """Keeps the fitted model and refits it when books or ratings change."""
 
-    VERSION_SQL = " UNION ALL ".join(
-        f"SELECT COUNT(*), MAX(id), MAX(updated_at) FROM {table}" for table in ("books", "ratings")
+    # SUM(rating) catches an edit made in the same second as the previous one.
+    VERSION_SQL = (
+        "SELECT COUNT(*), MAX(id), MAX(updated_at), 0 FROM books "
+        "UNION ALL SELECT COUNT(*), MAX(id), MAX(updated_at), SUM(rating) FROM ratings"
     )
 
     def __init__(self, url: str):

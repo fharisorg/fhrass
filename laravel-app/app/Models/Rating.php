@@ -9,6 +9,8 @@ class Rating extends Model
 {
     protected $fillable = ['user_id', 'book_id', 'rating'];
 
+    protected $casts = ['rating' => 'integer'];
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

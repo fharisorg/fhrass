@@ -86,6 +86,15 @@ def test_new_ratings_are_picked_up(db, client):
     assert 5 not in ids(client, 1)
 
 
+def test_edit_within_the_same_second_is_picked_up(db, client):
+    add_books(db)
+    rate(db, 1, {1: 5, 5: 1})
+    assert ids(client, 1)[0] in SCIFI
+    with db.begin() as c:
+        c.execute(text("UPDATE ratings SET rating = CASE book_id WHEN 1 THEN 1 ELSE 4 END"))
+    assert ids(client, 1)[0] in HISTORY
+
+
 def test_empty_tables(db, client):
     assert ids(client, 1) == []
 

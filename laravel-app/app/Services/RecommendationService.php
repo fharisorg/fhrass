@@ -17,7 +17,7 @@ class RecommendationService
      */
     public function getRecommendations(int $userId, int $limit = 10): array
     {
-        $key = "recs_{$userId}_{$limit}";
+        $key = $this->cacheKey($userId, $limit);
         $cached = Cache::get($key);
 
         if ($cached !== null) {
@@ -46,5 +46,18 @@ class RecommendationService
         Cache::put($key, $recommendations, 3600);
 
         return $recommendations;
+    }
+
+    /**
+     * Drops the cached list, so the user's next request reflects a new rating.
+     */
+    public function forget(int $userId, int $limit = 10): void
+    {
+        Cache::forget($this->cacheKey($userId, $limit));
+    }
+
+    private function cacheKey(int $userId, int $limit): string
+    {
+        return "recs_{$userId}_{$limit}";
     }
 }

@@ -26,6 +26,20 @@ const router = new VueRouter({
       },
     },
     {
+      path: '/books',
+      name: 'books',
+      component: () => import('@/views/Books.vue'),
+      meta: {
+        pageTitle: 'Books',
+        breadcrumb: [
+          {
+            text: 'Books',
+            active: true,
+          },
+        ],
+      },
+    },
+    {
       path: '/recommendations',
       name: 'recommendations',
       component: () => import('@/views/Recommendations.vue'),

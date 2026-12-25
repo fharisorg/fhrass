@@ -22,6 +22,6 @@ not run on `http://127.0.0.1:8001`, set `RECOMMENDER_URL` in Laravel's `.env`.
   predicted 1-5 rating. Books the user has already rated are left out.
 - `GET /health` returns 503 when the database can't be read.
 
-Laravel caches each user's results for an hour (`php artisan cache:clear` resets it).
+Laravel caches each user's results for an hour, or until that user rates a book (`php artisan cache:clear` resets it).
 
 Tests: `pip install -r requirements-dev.txt && pytest`

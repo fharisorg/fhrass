@@ -9,9 +9,14 @@ export default [
         icon: 'HomeIcon',
       },
       {
+        title: 'Books',
+        route: 'books',
+        icon: 'BookIcon',
+      },
+      {
         title: 'Recommendations',
         route: 'recommendations',
-        icon: 'BookOpenIcon',
+        icon: 'StarIcon',
       },
       {
         title: 'Second Page',
