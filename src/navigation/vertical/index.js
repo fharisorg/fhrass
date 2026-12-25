@@ -5,6 +5,11 @@ export default [
     icon: 'HomeIcon',
   },
   {
+    title: 'Recommendations',
+    route: 'recommendations',
+    icon: 'BookOpenIcon',
+  },
+  {
     title: 'Second Page',
     route: 'second-page',
     icon: 'FileIcon',

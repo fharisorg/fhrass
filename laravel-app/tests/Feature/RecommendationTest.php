@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Book;
 use App\Models\Rating;
 use App\Models\User;
+use Database\Seeders\BookSeeder;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -26,12 +27,21 @@ class RecommendationTest extends TestCase
 
     public function test_recommendations_are_returned_and_cached(): void
     {
-        Http::fake(['*/recommend' => Http::response(['recommendations' => [['id' => 1]]])]);
+        Http::fake(['*/recommend' => Http::response(['recommendations' => [
+            ['book_id' => 3, 'score' => 4.5],
+            ['book_id' => 999, 'score' => 4.2],
+            ['book_id' => 1],
+        ]])]);
+        $this->seed(BookSeeder::class);
         $this->asTokenUser();
 
-        $expected = ['success' => true, 'data' => [['id' => 1]]];
-        $this->getJson('/api/recommendations')->assertOk()->assertExactJson($expected);
-        $this->getJson('/api/recommendations')->assertOk()->assertExactJson($expected);
+        foreach (range(1, 2) as $ignored) {
+            $this->getJson('/api/recommendations')->assertOk()
+                ->assertJsonPath('data.*.id', [3, 1])
+                ->assertJsonPath('data.*.score', [4.5, null])
+                ->assertJsonPath('data.0.title', Book::find(3)->title)
+                ->assertJsonPath('data.0.genres', Book::find(3)->genres);
+        }
         Http::assertSentCount(1);
     }
 
@@ -40,12 +50,13 @@ class RecommendationTest extends TestCase
         Http::fakeSequence()
             ->pushFailedConnection()
             ->push('error', 500)
-            ->push(['recommendations' => [['id' => 2]]]);
+            ->push(['recommendations' => [['book_id' => 2]]]);
+        $this->seed(BookSeeder::class);
         $this->asTokenUser();
 
         $this->getJson('/api/recommendations')->assertOk()->assertJsonPath('data', []);
         $this->getJson('/api/recommendations')->assertOk()->assertJsonPath('data', []);
-        $this->getJson('/api/recommendations')->assertOk()->assertJsonPath('data', [['id' => 2]]);
+        $this->getJson('/api/recommendations')->assertOk()->assertJsonPath('data.*.id', [2]);
     }
 
     public function test_seeders_create_books_and_ratings(): void

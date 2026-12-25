@@ -30,15 +30,15 @@
         <template #button-content>
           <div class="d-sm-flex d-none user-nav">
             <p class="user-name font-weight-bolder mb-0">
-              John Doe
+              {{ user.name }}
             </p>
-            <span class="user-status">Admin</span>
+            <span class="user-status">{{ user.email }}</span>
           </div>
           <b-avatar
             size="40"
             variant="light-primary"
             badge
-            :src="require('@/assets/images/avatars/13-small.png')"
+            :text="avatarText(user.name)"
             class="badge-minimal"
             badge-variant="success"
           />
@@ -82,7 +82,10 @@
 
         <b-dropdown-divider />
 
-        <b-dropdown-item link-class="d-flex align-items-center">
+        <b-dropdown-item
+          link-class="d-flex align-items-center"
+          @click="logout"
+        >
           <feather-icon
             size="16"
             icon="LogOutIcon"
@@ -100,6 +103,9 @@ import {
   BLink, BNavbarNav, BNavItemDropdown, BDropdownItem, BDropdownDivider, BAvatar,
 } from 'bootstrap-vue'
 import DarkToggler from '@core/layouts/components/app-navbar/components/DarkToggler.vue'
+import { avatarText } from '@core/utils/filter'
+import axios from '@axios'
+import { getSession, clearSession } from '@/auth/session'
 
 export default {
   components: {
@@ -117,6 +123,24 @@ export default {
     toggleVerticalMenuActive: {
       type: Function,
       default: () => {},
+    },
+  },
+  data() {
+    const session = getSession()
+    return {
+      user: session ? session.user : { name: '', email: '' },
+    }
+  },
+  methods: {
+    avatarText,
+    async logout() {
+      try {
+        await axios.post('/logout')
+      } catch (e) {
+        // Sign out locally even if the server can't be reached
+      }
+      clearSession()
+      this.$router.push({ name: 'login' }).catch(() => {})
     },
   },
 }

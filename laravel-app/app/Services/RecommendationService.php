@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Log;
 class RecommendationService
 {
     /**
+     * Returns a list of ['book_id' => int, 'score' => float] items, best first.
+     *
      * Returns an empty list when the recommender is unavailable. Failures are
      * not cached, so results come back as soon as the service does.
      */
