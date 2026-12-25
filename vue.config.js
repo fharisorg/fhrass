@@ -22,6 +22,12 @@ module.exports = {
           "src/@core/utils/validations/validations.js"
         ),
         "@axios": path.resolve(__dirname, "src/libs/axios"),
+        // vue-demi imports this exact file; use it everywhere so only one copy
+        // of the plugin is bundled (two copies break app startup).
+        "@vue/composition-api$": path.resolve(
+          __dirname,
+          "node_modules/@vue/composition-api/dist/vue-composition-api.esm.js"
+        ),
       },
     },
   },
