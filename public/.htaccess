@@ -1,0 +1,11 @@
+# Serve index.html for client-side routes (vue-router history mode)
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+  RewriteRule ^index\.html$ - [L]
+  # Missing build assets should stay 404 instead of returning HTML
+  RewriteRule ^(js|css|img|fonts)/ - [L]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule . /index.html [L]
+</IfModule>
