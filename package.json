@@ -3,13 +3,13 @@
   "version": "6.4.0",
   "private": true,
   "scripts": {
-    "serve": "vue-cli-service serve",
-    "build": "vue-cli-service build",
+    "serve": "node --openssl-legacy-provider node_modules/@vue/cli-service/bin/vue-cli-service.js serve",
+    "build": "node --openssl-legacy-provider node_modules/@vue/cli-service/bin/vue-cli-service.js build",
     "lint": "vue-cli-service lint"
   },
   "dependencies": {
     "@casl/ability": "6.7.5",
-    "@casl/vue": "1.1.1",
+    "@casl/vue": "1.2.3",
     "@fullcalendar/common": "5.x",
     "@fullcalendar/core": "5.x",
     "@fullcalendar/daygrid": "5.x",
@@ -36,7 +36,7 @@
     "swiper": "5.4.5",
     "uuid": "14.0.0",
     "vee-validate": "3.4.5",
-    "vue": "3.0.0",
+    "vue": "2.6.12",
     "vue-apexcharts": "1.6.0",
     "vue-autosuggest": "2.2.0",
     "vue-awesome-swiper": "4.1.1",
@@ -80,5 +80,10 @@
     "sass": "1.32.*",
     "sass-loader": "^10.1.0",
     "vue-template-compiler": "2.6.12"
+  },
+  "overrides": {
+    "@casl/vue": {
+      "@casl/ability": "$@casl/ability"
+    }
   }
 }

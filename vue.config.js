@@ -22,6 +22,10 @@ module.exports = {
           "src/@core/utils/validations/validations.js"
         ),
         "@axios": path.resolve(__dirname, "src/libs/axios"),
+        // vue-demi imports this exact file; without the alias the app bundles a
+        // second, uninstalled copy of the plugin and fails to render.
+        "@vue/composition-api$":
+          "@vue/composition-api/dist/vue-composition-api.esm.js",
       },
     },
   },
